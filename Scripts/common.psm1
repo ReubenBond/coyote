@@ -204,7 +204,7 @@ function FindMatchingVersion([String]$path, [version]$version) {
             }
         }
 
-        return [string] $matching_version
+        return $matching_version
     }
 }
 
