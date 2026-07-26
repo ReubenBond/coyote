@@ -1,8 +1,8 @@
 ﻿// Copyright (c) Microsoft Corporation.
 // Licensed under the MIT License.
 
-using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 using System.Diagnostics;
 
 namespace ImageGallery
@@ -11,25 +11,23 @@ namespace ImageGallery
     {
         public static void Main(string[] args)
         {
-            CreateWebHostBuilder(args)
+            CreateHostBuilder(args)
                 .Build()
                 .Run();
         }
 
-        public static IWebHostBuilder CreateWebHostBuilder(string[] args)
-        {
-            var builder = WebHost.CreateDefaultBuilder(args)
-                    .UseStartup<Startup>();
-
-            if (!Debugger.IsAttached)
-            {                
-                builder.UseKestrel(options =>
+        public static IHostBuilder CreateHostBuilder(string[] args) =>
+            Host.CreateDefaultBuilder(args)
+                .ConfigureWebHostDefaults(webBuilder =>
                 {
-                    options.Limits.MaxRequestBodySize = null;
+                    webBuilder.UseStartup<Startup>();
+                    if (!Debugger.IsAttached)
+                    {
+                        webBuilder.UseKestrel(options =>
+                        {
+                            options.Limits.MaxRequestBodySize = null;
+                        });
+                    }
                 });
-            }
-
-            return builder;
-        }
     }
 }
